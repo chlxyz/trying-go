@@ -1,16 +1,27 @@
 package main
 
 import (
+	"lets-go/internal/db"
 	"lets-go/internal/handlers"
 	"log"
 	"net/http"
 )
 
 func main() {
-	mux := http.NewServeMux()
+	database, err := db.Connect("root", "", "localhost", "3306", "f1_2026")
 
-	mux.HandleFunc("GET /api/drivers", handlers.GetDriverStandings)
-	mux.HandleFunc("GET /api/constructors", handlers.GetConstructorStandings)
+	if err != nil {
+		log.Fatalf("Error connecting to the database: %v", err)
+	}
+	defer database.Close()
+
+	log.Println("Connected to the database successfully")
+
+	mux := http.NewServeMux()
+	h := handlers.Handler{DB: database}
+
+	mux.HandleFunc("GET /api/drivers", h.GetDriverStandings)
+	mux.HandleFunc("GET /api/constructors", h.GetConstructorStandings)
 
 	log.Println("Server running at http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))
