@@ -26,6 +26,20 @@ func (h Handler) GetDriverDetail(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (h Handler) GetConstructorDetail(w http.ResponseWriter, r *http.Request) {
+	standings, err := store.GetConstructorDetail(h.DB, r.URL.Query().Get("constructor_name"))
+	if err != nil {
+		log.Printf("constructors: %v", err)
+		http.Error(w, "failed to load constructor detail", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(standings); err != nil {
+		log.Printf("drivers encode: %v", err)
+	}
+}
+
 // func (h Handler) GetConstructorDetail(w http.ResponseWriter, r *http.Request) {
 // 	standings, err := store.GetConstructorDetail(h.DB, r.URL.Query().Get("search"))
 // 	if err != nil {

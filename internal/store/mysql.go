@@ -117,3 +117,46 @@ func GetDriverDetail(db *sql.DB, driver_name string) ([]models.DriverDetail, err
 	}
 	return details, rows.Err()
 }
+
+func GetConstructorDetail(db *sql.DB, constructor_name string) ([]models.ConstructorDetail, error) {
+	query := `
+		SELECT
+			c.name,
+			c.power_unit_supplier,
+			cs.points,
+			cs.wins,
+			c.world_championships
+		FROM constructor_standings AS cs
+		LEFT JOIN teams AS c ON cs.id = c.id
+	`
+	var args []any
+
+	if constructor_name != "" {
+		query += ` WHERE c.name = ?`
+		args = append(args, constructor_name)
+	}
+
+	query += ` ORDER BY cs.position ASC`
+
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query constructor detail: %w", err)
+	}
+	defer rows.Close()
+
+	details := []models.ConstructorDetail{}
+	for rows.Next() {
+		var d models.ConstructorDetail
+		if err := rows.Scan(
+			&d.Name,               // 1. c.name
+			&d.PowerUnitSupplier,  // 2. c.power_unit_supplier
+			&d.Points,             // 3. cs.points
+			&d.Wins,               // 4. cs.wins
+			&d.WorldChampionships, // 5. c.world_championships
+		); err != nil {
+			return nil, fmt.Errorf("scan constructor detail: %w", err)
+		}
+		details = append(details, d)
+	}
+	return details, rows.Err()
+}

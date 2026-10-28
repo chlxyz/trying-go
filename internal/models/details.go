@@ -12,9 +12,9 @@ type DriverDetail struct {
 }
 
 type ConstructorDetail struct {
-	Name               string `db:"name" json:"name"`
-	PowerUnitSupplier  string `db:"power_unit_supplier" json:"power_unit_supplier"`
-	Points             int    `db:"points" json:"points"`
-	Wins               int    `db:"wins" json:"wins"`
-	WorldChampionships int    `db:"world_championships" json:"world_championships"`
+	Name               string  `db:"name" json:"name"`
+	PowerUnitSupplier  string  `db:"power_unit_supplier" json:"power_unit_supplier"`
+	Points             float64 `db:"points" json:"points"`
+	Wins               int     `db:"wins" json:"wins"`
+	WorldChampionships int     `db:"world_championships" json:"world_championships"`
 }
