@@ -22,6 +22,7 @@ func main() {
 
 	mux.HandleFunc("GET /api/drivers", h.GetDriverStandings)
 	mux.HandleFunc("GET /api/constructors", h.GetConstructorStandings)
+	mux.HandleFunc("GET /api/driver-detail", h.GetDriverDetail)
 
 	log.Println("Server running at http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))

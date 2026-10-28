@@ -71,3 +71,49 @@ func GetConstructorStandings(db *sql.DB, search string) ([]models.ConstructorSta
 	}
 	return standings, rows.Err()
 }
+
+func GetDriverDetail(db *sql.DB, driver_name string) ([]models.DriverDetail, error) {
+	query := `
+		SELECT
+			CONCAT(b.first_name, ' ', b.last_name) AS name,
+			b.nationality,
+			COALESCE(c.name, 'No Team') AS team_name,
+			a.points,
+			a.wins,
+			b.world_championships
+		FROM driver_standings AS a
+		LEFT JOIN drivers AS b ON a.driver_id = b.id
+		LEFT JOIN teams AS c ON b.team_id = c.id
+	`
+	var args []any
+
+	if driver_name != "" {
+		query += ` WHERE CONCAT(b.first_name, ' ', b.last_name) = ?`
+		args = append(args, driver_name)
+	}
+
+	query += ` ORDER BY a.position ASC`
+
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query driver detail: %w", err)
+	}
+	defer rows.Close()
+
+	details := []models.DriverDetail{}
+	for rows.Next() {
+		var d models.DriverDetail
+		if err := rows.Scan(
+			&d.Name,               // 1. CONCAT(b.first_name, ' ', b.last_name)
+			&d.Nationality,        // 2. b.nationality
+			&d.TeamName,           // 3. COALESCE(c.name, 'No Team')
+			&d.Points,             // 4. a.points (2026 season points)
+			&d.Wins,               // 5. a.wins (2026 season wins)
+			&d.WorldChampionships, // 6. b.world_championships
+		); err != nil {
+			return nil, fmt.Errorf("scan driver detail: %w", err)
+		}
+		details = append(details, d)
+	}
+	return details, rows.Err()
+}

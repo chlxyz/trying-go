@@ -1,16 +1,16 @@
 package handlers
 
 import (
-	"database/sql"
+	// "database/sql"
 	"encoding/json"
 	"lets-go/internal/store"
 	"log"
 	"net/http"
 )
 
-type Handler struct {
-	DB *sql.DB
-}
+// type Handler struct {
+// 	DB *sql.DB
+// }
 
 func (h Handler) GetDriverStandings(w http.ResponseWriter, r *http.Request) {
 	standings, err := store.GetDriverStandings(h.DB, r.URL.Query().Get("search"))
