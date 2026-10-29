@@ -1,4 +1,4 @@
-module lets-go
+module github.com/chlxyz/trying-go
 
 go 1.27.3
 

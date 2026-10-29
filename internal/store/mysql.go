@@ -3,7 +3,7 @@ package store
 import (
 	"database/sql"
 	"fmt"
-	"lets-go/internal/models"
+	"github.com/chlxyz/trying-go/internal/models"
 )
 
 func GetDriverStandings(db *sql.DB, search string) ([]models.DriverStanding, error) {

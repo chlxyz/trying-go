@@ -3,7 +3,7 @@ package handlers
 import (
 	// "database/sql"
 	"encoding/json"
-	"lets-go/internal/store"
+	"github.com/chlxyz/trying-go/internal/store"
 	"log"
 	"net/http"
 )

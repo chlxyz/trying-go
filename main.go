@@ -1,8 +1,8 @@
 package main
 
 import (
-	"lets-go/internal/db"
-	"lets-go/internal/handlers"
+	"github.com/chlxyz/trying-go/internal/db"
+	"github.com/chlxyz/trying-go/internal/handlers"
 	"log"
 	"net/http"
 )
