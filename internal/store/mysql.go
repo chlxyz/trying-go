@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"fmt"
+
 	"github.com/chlxyz/trying-go/internal/models"
 )
 
@@ -84,11 +85,12 @@ func GetDriverDetail(db *sql.DB, driver_name string) ([]models.DriverDetail, err
 		FROM driver_standings AS a
 		LEFT JOIN drivers AS b ON a.driver_id = b.id
 		LEFT JOIN teams AS c ON b.team_id = c.id
+		WHERE a.after_race_id = (SELECT MAX(after_race_id) FROM driver_standings)
 	`
 	var args []any
 
 	if driver_name != "" {
-		query += ` WHERE CONCAT(b.first_name, ' ', b.last_name) = ?`
+		query += ` AND CONCAT(b.first_name, ' ', b.last_name) = ?`
 		args = append(args, driver_name)
 	}
 
@@ -127,12 +129,13 @@ func GetConstructorDetail(db *sql.DB, constructor_name string) ([]models.Constru
 			cs.wins,
 			c.world_championships
 		FROM constructor_standings AS cs
-		LEFT JOIN teams AS c ON cs.id = c.id
+		LEFT JOIN teams AS c ON cs.team_id = c.id
+		WHERE cs.after_race_id = (SELECT MAX(after_race_id) FROM constructor_standings)
 	`
 	var args []any
 
 	if constructor_name != "" {
-		query += ` WHERE c.name = ?`
+		query += ` AND c.name = ?`
 		args = append(args, constructor_name)
 	}
 
