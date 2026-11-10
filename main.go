@@ -7,11 +7,18 @@ import (
 	"github.com/chlxyz/trying-go/internal/store"
 	"log"
 	"net/http"
+	"os"
 	"time"
 )
 
 func main() {
-	database, err := db.Connect("root", "", "localhost", "3306", "f1_2026")
+	database, err := db.Connect(
+		env("DB_USER", "root"),
+		env("DB_PASS", ""),
+		env("DB_HOST", "localhost"),
+		env("DB_PORT", "3306"),
+		env("DB_NAME", "f1_2026"),
+	)
 
 	if err != nil {
 		log.Fatalf("Error connecting to the database: %v", err)
@@ -27,11 +34,22 @@ func main() {
 	mux.HandleFunc("GET /api/constructors", h.GetConstructorStandings)
 	mux.HandleFunc("GET /api/driver-detail", h.GetDriverDetail)
 	mux.HandleFunc("GET /api/constructor-detail", h.GetConstructorDetail)
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
 
 	go syncFromJolpica(database)
 
 	log.Println("Server running at http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))
+}
+
+// env reads a deployment setting, falling back to the local dev default.
+func env(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
 }
 
 // syncFromJolpica refreshes standings every six hours and title counts once per
